@@ -1,4 +1,4 @@
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { computeWeightStats, formatShortDate, toIsoDate } from '../lib/careLogic';
@@ -17,6 +17,7 @@ export function WeightView({
   onAddWeight,
   onDeleteWeight,
 }: WeightViewProps) {
+  const [showAdd, setShowAdd] = useState(false);
   const [date, setDate] = useState(toIsoDate());
   const [weightStr, setWeightStr] = useState('');
   const [note, setNote] = useState('');
@@ -37,15 +38,16 @@ export function WeightView({
     });
     setWeightStr('');
     setNote('');
+    setShowAdd(false);
   };
 
-  // Pure responsive SVG chart geometry
-  const W = 640;
-  const H = 220;
-  const padL = 44;
-  const padR = 20;
-  const padT = 18;
-  const padB = 34;
+  // Minimal Apple Health-style SVG line chart
+  const W = 580;
+  const H = 195;
+  const padL = 38;
+  const padR = 16;
+  const padT = 14;
+  const padB = 28;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
@@ -78,88 +80,64 @@ export function WeightView({
     .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
     .join(' ');
 
-  const areaPath =
-    points.length >= 2
-      ? `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
-      : '';
-
   const yTicks = [yMin, (yMin + yMax) / 2, yMax];
 
   return (
     <div>
-      <header className="view-header">
+      <header className="page-head">
         <div>
-          <h1 className="view-title">{pet.name}&apos;s Weight Log</h1>
-          <p className="view-sub">
-            Track gradual changes in {pet.weightUnit} for accurate medication dosing and wellness checks.
+          <h1 className="page-title">Weight</h1>
+          <p className="page-subtitle">
+            {pet.name}
+            {pet.targetMinWeight && pet.targetMaxWeight
+              ? ` · Target ${pet.targetMinWeight}–${pet.targetMaxWeight} ${pet.weightUnit}`
+              : ''}
           </p>
         </div>
+
+        <button type="button" className="text-btn" onClick={() => setShowAdd(true)}>
+          <Plus size={18} />
+          Add
+        </button>
       </header>
 
-      <div className="summary-strip">
-        <div className="stat-tile">
-          <p className="stat-label">Latest weight</p>
-          <p className="stat-value mono accent">
-            {stats.latest ? `${stats.latest.weight} ${pet.weightUnit}` : '—'}
-          </p>
-        </div>
-
-        <div className="stat-tile">
-          <p className="stat-label">Change vs last</p>
-          <p className="stat-value mono">
-            {stats.delta === null
-              ? '—'
-              : `${stats.delta > 0 ? '+' : ''}${stats.delta} ${pet.weightUnit}`}
-          </p>
-        </div>
-
-        <div className="stat-tile">
-          <p className="stat-label">Target range</p>
-          <p className="stat-value mono">
-            {pet.targetMinWeight && pet.targetMaxWeight
-              ? `${pet.targetMinWeight}–${pet.targetMaxWeight}`
-              : stats.min !== null && stats.max !== null
-                ? `${stats.min}–${stats.max}`
-                : '—'}
-          </p>
-        </div>
-      </div>
-
-      <div className="card" style={{ marginBottom: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-          <strong style={{ fontSize: 13.5 }}>Weight Trend ({pet.weightUnit})</strong>
-          {pet.targetMinWeight && pet.targetMaxWeight && (
-            <span className="pill upcoming">
-              Target {pet.targetMinWeight}–{pet.targetMaxWeight} {pet.weightUnit}
+      <div className="list-group">
+        <div className="metric-hero">
+          <div className="tabular">
+            <span className="metric-big">
+              {stats.latest ? stats.latest.weight : '—'}
             </span>
-          )}
+            {stats.latest && <span className="metric-unit">{pet.weightUnit}</span>}
+          </div>
+
+          <span className="metric-delta tabular">
+            {stats.delta === null
+              ? stats.latest
+                ? formatShortDate(stats.latest.date)
+                : 'No entries'
+              : `${stats.delta > 0 ? '+' : ''}${stats.delta} ${pet.weightUnit} since last`}
+          </span>
         </div>
 
-        {points.length === 0 ? (
-          <div className="empty-state" style={{ marginTop: 10 }}>
-            Log your first weigh-in below to plot {pet.name}&apos;s trend.
-          </div>
-        ) : (
-          <div className="chart-wrap">
+        {points.length > 0 ? (
+          <div className="chart-pad">
             <svg
               viewBox={`0 0 ${W} ${H}`}
               className="chart-svg"
               role="img"
               aria-label={`Weight chart for ${pet.name}`}
             >
-              {/* Healthy target range band */}
               {pet.targetMinWeight && pet.targetMaxWeight && (
                 <rect
                   x={padL}
                   y={yFor(pet.targetMaxWeight)}
                   width={plotW}
                   height={Math.max(2, yFor(pet.targetMinWeight) - yFor(pet.targetMaxWeight))}
-                  fill="var(--accent-soft)"
+                  fill="var(--tint-soft)"
                   rx={4}
                 />
               )}
 
-              {/* Horizontal gridlines & labels */}
               {yTicks.map((tick) => {
                 const y = yFor(tick);
                 return (
@@ -169,16 +147,15 @@ export function WeightView({
                       x2={W - padR}
                       y1={y}
                       y2={y}
-                      stroke="var(--border)"
-                      strokeDasharray="3 4"
+                      stroke="var(--separator)"
+                      strokeWidth="0.8"
                     />
                     <text
                       x={padL - 8}
                       y={y + 4}
                       textAnchor="end"
                       fontSize="11"
-                      fontFamily="var(--font-mono)"
-                      fill="var(--text-muted)"
+                      fill="var(--text-3)"
                     >
                       {tick.toFixed(1)}
                     </text>
@@ -186,43 +163,33 @@ export function WeightView({
                 );
               })}
 
-              {/* Area fill */}
-              {areaPath && <path d={areaPath} fill="var(--accent-soft)" opacity="0.55" />}
-
-              {/* Line path */}
               {points.length >= 2 && (
                 <path
                   d={linePath}
                   fill="none"
-                  stroke="var(--accent)"
-                  strokeWidth="2.5"
+                  stroke="var(--tint)"
+                  strokeWidth="2.2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               )}
 
-              {/* Points & dates */}
               {points.map((pt, idx) => {
                 const showDate =
-                  points.length <= 5 || idx === 0 || idx === points.length - 1 || idx === Math.floor(points.length / 2);
+                  points.length <= 5 ||
+                  idx === 0 ||
+                  idx === points.length - 1 ||
+                  idx === Math.floor(points.length / 2);
                 return (
                   <g key={pt.id}>
-                    <circle
-                      cx={pt.x}
-                      cy={pt.y}
-                      r={4.5}
-                      fill="var(--bg-surface)"
-                      stroke="var(--accent)"
-                      strokeWidth="2.5"
-                    />
+                    <circle cx={pt.x} cy={pt.y} r={3.8} fill="var(--tint)" />
                     {showDate && (
                       <text
                         x={pt.x}
-                        y={H - 10}
+                        y={H - 8}
                         textAnchor="middle"
-                        fontSize="10.5"
-                        fontFamily="var(--font-mono)"
-                        fill="var(--text-muted)"
+                        fontSize="11"
+                        fill="var(--text-3)"
                       >
                         {pt.date.slice(5)}
                       </text>
@@ -232,95 +199,114 @@ export function WeightView({
               })}
             </svg>
           </div>
+        ) : (
+          <div className="empty-note">Tap Add to record a weigh-in.</div>
         )}
       </div>
 
-      <form className="card" style={{ marginBottom: 16 }} onSubmit={handleAdd}>
-        <strong style={{ display: 'block', fontSize: 13.5, marginBottom: 12 }}>
-          Log New Weigh-In
-        </strong>
-        <div className="form-grid-3">
-          <div className="field">
-            <label className="field-label" htmlFor="w-date">
-              Date
-            </label>
-            <input
-              id="w-date"
-              type="date"
-              className="input mono"
-              required
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-            />
-          </div>
-
-          <div className="field">
-            <label className="field-label" htmlFor="w-val">
-              Weight ({pet.weightUnit})
-            </label>
-            <input
-              id="w-val"
-              type="number"
-              step="0.01"
-              min="0.05"
-              max="200"
-              required
-              className="input mono"
-              placeholder={pet.weightUnit === 'kg' ? 'e.g. 4.25' : 'e.g. 9.4'}
-              value={weightStr}
-              onChange={(e) => setWeightStr(e.target.value)}
-            />
-          </div>
-
-          <div className="field">
-            <label className="field-label" htmlFor="w-note">
-              Optional note
-            </label>
-            <input
-              id="w-note"
-              type="text"
-              className="input"
-              placeholder="e.g. Clinic scale"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-            />
-          </div>
-        </div>
-
-        <div className="action-row" style={{ marginTop: 12, justifyContent: 'flex-end' }}>
-          <button type="submit" className="btn btn-primary">
-            <Plus size={15} />
-            Log weight
-          </button>
-        </div>
-      </form>
-
       {descending.length > 0 && (
-        <div className="card">
-          <strong style={{ display: 'block', fontSize: 13.5 }}>Weigh-In History</strong>
-          <div className="history-list">
+        <>
+          <h2 className="section-label">History</h2>
+          <div className="list-group">
             {descending.map((entry) => (
-              <div key={entry.id} className="history-row">
-                <div style={{ minWidth: 0 }}>
-                  <div className="mono" style={{ fontWeight: 600, fontSize: 14 }}>
-                    {entry.weight} {pet.weightUnit}
+              <div key={entry.id} className="list-row" style={{ alignItems: 'center' }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div className="row-top">
+                    <span className="row-title tabular">
+                      {entry.weight} {pet.weightUnit}
+                    </span>
+                    <span className="row-due tabular">{formatShortDate(entry.date)}</span>
                   </div>
-                  <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
-                    {formatShortDate(entry.date)}
-                    {entry.note ? ` · ${entry.note}` : ''}
-                  </div>
+                  {entry.note && <p className="row-sub">{entry.note}</p>}
                 </div>
 
                 <button
                   type="button"
-                  className="icon-btn danger"
-                  aria-label={`Delete weight entry from ${entry.date}`}
+                  className="text-btn danger"
+                  style={{ fontSize: 13 }}
                   onClick={() => onDeleteWeight(entry.id)}
                 >
-                  <Trash2 size={14} />
+                  Delete
                 </button>
               </div>
             ))}
+          </div>
+        </>
+      )}
+
+      {showAdd && (
+        <div
+          className="sheet-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Log weight"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowAdd(false);
+          }}
+        >
+          <div className="sheet-panel">
+            <div className="sheet-head">
+              <button type="button" className="text-btn" onClick={() => setShowAdd(false)}>
+                Cancel
+              </button>
+              <h2 className="sheet-title">Log Weight</h2>
+              <span style={{ width: 52 }} />
+            </div>
+
+            <form className="form-stack" onSubmit={handleAdd}>
+              <div className="form-2col">
+                <div className="field">
+                  <label className="field-label" htmlFor="w-val">
+                    Weight ({pet.weightUnit})
+                  </label>
+                  <input
+                    id="w-val"
+                    type="number"
+                    step="0.01"
+                    min="0.05"
+                    max="200"
+                    required
+                    autoFocus
+                    className="field-input tabular"
+                    placeholder={pet.weightUnit === 'kg' ? '4.25' : '9.4'}
+                    value={weightStr}
+                    onChange={(e) => setWeightStr(e.target.value)}
+                  />
+                </div>
+
+                <div className="field">
+                  <label className="field-label" htmlFor="w-date">
+                    Date
+                  </label>
+                  <input
+                    id="w-date"
+                    type="date"
+                    className="field-input tabular"
+                    required
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="field">
+                <label className="field-label" htmlFor="w-note">
+                  Note (optional)
+                </label>
+                <input
+                  id="w-note"
+                  type="text"
+                  className="field-input"
+                  placeholder="Clinic scale or home weigh-in"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                />
+              </div>
+
+              <button type="submit" className="primary-btn" style={{ marginTop: 4 }}>
+                Save
+              </button>
+            </form>
           </div>
         </div>
       )}

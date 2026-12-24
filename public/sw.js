@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pawlog-offline-v1';
+const CACHE_NAME = 'pawlog-offline-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

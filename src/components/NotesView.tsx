@@ -1,4 +1,4 @@
-import { Plus, Search, Trash2, X } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { NOTE_CATEGORY_LABELS, formatShortDate, toIsoDate } from '../lib/careLogic';
@@ -11,6 +11,15 @@ interface NotesViewProps {
   onDeleteNote: (id: string) => void;
 }
 
+const SHORT_LABELS: Record<'all' | NoteCategory, string> = {
+  all: 'All',
+  vet_visit: 'Vet',
+  symptom: 'Symptoms',
+  medication: 'Meds',
+  diet: 'Diet',
+  general: 'Other',
+};
+
 export function NotesView({
   pet,
   notes,
@@ -19,7 +28,8 @@ export function NotesView({
 }: NotesViewProps) {
   const [filter, setFilter] = useState<'all' | NoteCategory>('all');
   const [query, setQuery] = useState('');
-  const [showForm, setShowForm] = useState(false);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [showAdd, setShowAdd] = useState(false);
 
   const [date, setDate] = useState(toIsoDate());
   const [category, setCategory] = useState<NoteCategory>('vet_visit');
@@ -54,205 +64,217 @@ export function NotesView({
     });
     setTitle('');
     setBody('');
-    setShowForm(false);
+    setShowAdd(false);
   };
 
   return (
     <div>
-      <header className="view-header">
+      <header className="page-head">
         <div>
-          <h1 className="view-title">{pet.name}&apos;s Health Notes</h1>
-          <p className="view-sub">
-            Keep vet visits, symptoms, diet switches, and prescriptions searchable offline.
+          <h1 className="page-title">Notes</h1>
+          <p className="page-subtitle">
+            {pet.name} · {notes.length} {notes.length === 1 ? 'entry' : 'entries'}
           </p>
         </div>
 
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => setShowForm((v) => !v)}
-        >
-          {showForm ? <X size={15} /> : <Plus size={15} />}
-          {showForm ? 'Close' : 'Add note'}
+        <button type="button" className="text-btn" onClick={() => setShowAdd(true)}>
+          <Plus size={18} />
+          Add
         </button>
       </header>
 
-      {showForm && (
-        <form className="card" style={{ marginBottom: 16 }} onSubmit={handleCreate}>
-          <div className="form-grid">
-            <div className="field full">
-              <label className="field-label" htmlFor="note-title">
-                Summary title
-              </label>
-              <input
-                id="note-title"
-                type="text"
-                className="input"
-                required
-                placeholder="e.g. Follow-up ear check or diet switch"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </div>
-
-            <div className="field">
-              <label className="field-label" htmlFor="note-cat">
-                Category
-              </label>
-              <select
-                id="note-cat"
-                className="select"
-                value={category}
-                onChange={(e) => setCategory(e.target.value as NoteCategory)}
-              >
-                {(Object.keys(NOTE_CATEGORY_LABELS) as NoteCategory[]).map((key) => (
-                  <option key={key} value={key}>
-                    {NOTE_CATEGORY_LABELS[key]}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="field">
-              <label className="field-label" htmlFor="note-date">
-                Date
-              </label>
-              <input
-                id="note-date"
-                type="date"
-                className="input mono"
-                required
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-              />
-            </div>
-
-            <div className="field full">
-              <label className="field-label" htmlFor="note-clinic">
-                Clinic, vet, or context (optional)
-              </label>
-              <input
-                id="note-clinic"
-                type="text"
-                className="input"
-                placeholder="e.g. Greenleaf Animal Clinic or Home observation"
-                value={clinicOrSource}
-                onChange={(e) => setClinicOrSource(e.target.value)}
-              />
-            </div>
-
-            <div className="field full">
-              <label className="field-label" htmlFor="note-body">
-                Details
-              </label>
-              <textarea
-                id="note-body"
-                className="textarea"
-                required
-                placeholder="Observations, prescriptions, dosage instructions, or next steps..."
-                value={body}
-                onChange={(e) => setBody(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="action-row" style={{ marginTop: 14, justifyContent: 'flex-end' }}>
-            <button type="button" className="btn btn-ghost" onClick={() => setShowForm(false)}>
-              Cancel
-            </button>
-            <button type="submit" className="btn btn-primary">
-              Save note
-            </button>
-          </div>
-        </form>
-      )}
-
-      <div className="filter-bar">
-        <div style={{ position: 'relative', flex: '1 1 200px', minWidth: 160 }}>
-          <Search
-            size={15}
-            style={{
-              position: 'absolute',
-              left: 10,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              color: 'var(--text-muted)',
-              pointerEvents: 'none',
-            }}
-          />
-          <input
-            type="search"
-            className="input"
-            style={{ paddingLeft: 32 }}
-            placeholder="Search visits, symptoms, meds..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label="Search health notes"
-          />
-        </div>
-
-        <button
-          type="button"
-          className={`template-chip${filter === 'all' ? ' active' : ''}`}
-          style={
-            filter === 'all'
-              ? { background: 'var(--accent-soft)', color: 'var(--accent)', borderColor: 'var(--accent)' }
-              : undefined
-          }
-          onClick={() => setFilter('all')}
-        >
-          All
-        </button>
-
-        {(Object.keys(NOTE_CATEGORY_LABELS) as NoteCategory[]).map((key) => (
-          <button
-            key={key}
-            type="button"
-            className="template-chip"
-            style={
-              filter === key
-                ? { background: 'var(--accent-soft)', color: 'var(--accent)', borderColor: 'var(--accent)' }
-                : undefined
-            }
-            onClick={() => setFilter(key)}
-          >
-            {NOTE_CATEGORY_LABELS[key]}
-          </button>
-        ))}
+      <div className="search-box">
+        <Search size={16} />
+        <input
+          type="search"
+          className="search-input"
+          placeholder="Search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          aria-label="Search notes"
+        />
       </div>
 
-      {filtered.length === 0 ? (
-        <div className="empty-state">
-          No health notes match your current filter.
-        </div>
-      ) : (
-        <div className="care-list">
-          {filtered.map((n) => (
-            <article key={n.id} className="note-card">
-              <div className="note-card-header">
-                <div style={{ minWidth: 0 }}>
-                  <div className="care-top">
-                    <h2 className="care-title">{n.title}</h2>
-                    <span className="pill">{NOTE_CATEGORY_LABELS[n.category]}</span>
-                  </div>
-                  <div className="care-meta mono">
-                    <span>{formatShortDate(n.date)}</span>
-                    {n.clinicOrSource && <span>· {n.clinicOrSource}</span>}
-                  </div>
+      <div className="segment-bar" role="tablist" aria-label="Filter notes">
+        {(['all', 'vet_visit', 'symptom', 'medication', 'diet', 'general'] as const).map(
+          (key) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={filter === key}
+              className={`segment-btn${filter === key ? ' active' : ''}`}
+              onClick={() => setFilter(key)}
+            >
+              {SHORT_LABELS[key]}
+            </button>
+          ),
+        )}
+      </div>
+
+      <div className="list-group">
+        {filtered.length === 0 ? (
+          <div className="empty-note">No matching notes.</div>
+        ) : (
+          filtered.map((n) => {
+            const isExpanded = expandedId === n.id;
+            return (
+              <div key={n.id} className="list-row">
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <button
+                    type="button"
+                    className="row-main"
+                    style={{ width: '100%' }}
+                    onClick={() => setExpandedId(isExpanded ? null : n.id)}
+                  >
+                    <div className="row-top">
+                      <span className="row-title">{n.title}</span>
+                      <span className="row-due tabular">
+                        {formatShortDate(n.date).replace(/, \d{4}$/, '')}
+                      </span>
+                    </div>
+                    <p className="row-sub">
+                      {NOTE_CATEGORY_LABELS[n.category]}
+                      {n.clinicOrSource ? ` · ${n.clinicOrSource}` : ''}
+                    </p>
+                    <p
+                      className="row-sub"
+                      style={{
+                        color: 'var(--text)',
+                        marginTop: 5,
+                        whiteSpace: isExpanded ? 'pre-wrap' : 'normal',
+                        display: isExpanded ? 'block' : '-webkit-box',
+                        WebkitLineClamp: isExpanded ? undefined : 2,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      {n.body}
+                    </p>
+                  </button>
+
+                  {isExpanded && (
+                    <div className="row-expanded">
+                      <span className="tabular">{formatShortDate(n.date)}</span>
+                      <button
+                        type="button"
+                        className="text-btn danger"
+                        style={{ fontSize: 13.5 }}
+                        onClick={() => onDeleteNote(n.id)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {showAdd && (
+        <div
+          className="sheet-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Add note"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowAdd(false);
+          }}
+        >
+          <div className="sheet-panel">
+            <div className="sheet-head">
+              <button type="button" className="text-btn" onClick={() => setShowAdd(false)}>
+                Cancel
+              </button>
+              <h2 className="sheet-title">New Note</h2>
+              <span style={{ width: 52 }} />
+            </div>
+
+            <form className="form-stack" onSubmit={handleCreate}>
+              <div className="field">
+                <label className="field-label" htmlFor="n-title">
+                  Title
+                </label>
+                <input
+                  id="n-title"
+                  type="text"
+                  className="field-input"
+                  required
+                  autoFocus
+                  placeholder="Annual checkup or symptom"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
+              </div>
+
+              <div className="form-2col">
+                <div className="field">
+                  <label className="field-label" htmlFor="n-cat">
+                    Category
+                  </label>
+                  <select
+                    id="n-cat"
+                    className="field-select"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value as NoteCategory)}
+                  >
+                    {(Object.keys(NOTE_CATEGORY_LABELS) as NoteCategory[]).map((key) => (
+                      <option key={key} value={key}>
+                        {NOTE_CATEGORY_LABELS[key]}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
-                <button
-                  type="button"
-                  className="icon-btn danger"
-                  aria-label={`Delete note ${n.title}`}
-                  onClick={() => onDeleteNote(n.id)}
-                >
-                  <Trash2 size={14} />
-                </button>
+                <div className="field">
+                  <label className="field-label" htmlFor="n-date">
+                    Date
+                  </label>
+                  <input
+                    id="n-date"
+                    type="date"
+                    className="field-input tabular"
+                    required
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                  />
+                </div>
               </div>
-              <p className="note-body">{n.body}</p>
-            </article>
-          ))}
+
+              <div className="field">
+                <label className="field-label" htmlFor="n-clinic">
+                  Clinic or source (optional)
+                </label>
+                <input
+                  id="n-clinic"
+                  type="text"
+                  className="field-input"
+                  value={clinicOrSource}
+                  onChange={(e) => setClinicOrSource(e.target.value)}
+                />
+              </div>
+
+              <div className="field">
+                <label className="field-label" htmlFor="n-body">
+                  Details
+                </label>
+                <textarea
+                  id="n-body"
+                  className="field-textarea"
+                  required
+                  placeholder="Observations, prescriptions, or instructions..."
+                  value={body}
+                  onChange={(e) => setBody(e.target.value)}
+                />
+              </div>
+
+              <button type="submit" className="primary-btn" style={{ marginTop: 4 }}>
+                Save
+              </button>
+            </form>
+          </div>
         </div>
       )}
     </div>

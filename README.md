@@ -4,44 +4,44 @@
 
 <br />
 
-**Offline-first mobile pet health, prevention schedule, weight, and vet visit log. Zero account, installable PWA.**
+**Offline mobile pet health, vaccine, flea/deworming, weight, and vet visit log. Zero account, installable PWA.**
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-React_19-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![CI](https://img.shields.io/github/actions/workflow/status/MaeSantos/pawlog/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/MaeSantos/pawlog/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1E293B?style=flat-square)](LICENSE)
-[![Offline PWA](https://img.shields.io/badge/Mode-Offline_Mobile_PWA-2D6A4F?style=flat-square)](#mobile-and-offline-design)
+[![Offline PWA](https://img.shields.io/badge/Mode-Offline_Mobile_PWA-007AFF?style=flat-square)](#offline-and-mobile-design)
 
-[Features](#features) · [Mobile and Offline Design](#mobile-and-offline-design) · [Local Development](#local-development) · [Project Layout](#project-layout)
+[Features](#features) · [Offline and Mobile Design](#offline-and-mobile-design) · [Local Development](#local-development) · [Project Layout](#project-layout)
 
 </div>
 
 > [!NOTE]
-> All pet profiles, care schedules, weigh-ins, and vet notes are stored locally on your device (`localStorage`) with JSON export/import for backups. Open the hosted site on Android or iOS and add it to your home screen to run it offline like a native app.
+> All pet profiles, care reminders, weigh-ins, and vet notes stay locally on your device (`localStorage`) with JSON export/import for backups. Open it on Android or iOS and add it to your home screen to run offline.
 
 <p align="center">
-  <img src="assets/app_preview.png" alt="Pawlog care schedule and prevention dashboard" width="900" />
+  <img src="assets/app_preview.png" alt="Pawlog mobile care reminders screen" width="340" />
 </p>
 
 ---
 
 ## Features
 
-Starter sample pets (`Mochi` and `Biscuit`) load on first launch so every view can be tested right away, and can be edited, replaced, or restored from the Profile tab.
+Starter sample pets (`Mochi` and `Biscuit`) load on first launch so every tab can be tried immediately, and can be edited, deleted, or reset from the Profile tab.
 
 | Tab | What it tracks |
 | :--- | :--- |
-| **Care** | Recurring and one-time schedules for flea & tick treatments, deworming, vaccines, medications, and grooming. Sorted by urgency (`Overdue`, `Due ≤ 7 days`, `Upcoming`) with quick-add templates and one-tap **Mark done** (auto-advances the next due date + instant **Undo**). |
-| **Weight** | Pure SVG weight progression chart with optional healthy target range band, latest weight and delta vs. previous weigh-in, unit selection (`kg` or `lb`), and chronological log. |
-| **Notes** | Searchable timeline of vet visits, symptoms, prescriptions, diet changes, and general observations with category filters. |
-| **Profile & Vet Sheet** | Multi-pet switcher, local Canvas-compressed pet photo avatars, age auto-calculation, microchip ID, allergies, one-tap `tel:` vet call button, copyable plain-text vet summary, print-ready vet sheet (`@media print`), and full JSON backup export/import. |
+| **Care** | Grouped `Overdue` and `Scheduled` checklist for flea & tick treatments, deworming, vaccines, medications, and grooming. Tap the circle to mark done (auto-advances recurring due dates + instant `Undo`), tap a row to expand notes/last-done date, or tap `+ Add` for common presets. |
+| **Weight** | Minimal SVG line chart with optional healthy target weight band, latest weight and delta since last entry, `kg`/`lb` units, and chronological history. |
+| **Notes** | Searchable vet visit, symptom, medication, and diet log with category tabs and expandable details. |
+| **Profile** | Multi-pet switcher, local Canvas-compressed photo avatar, age calculation, microchip ID, allergies, tappable `tel:` vet link, plain-text vet summary copy, print-ready PDF view, and validated JSON backup export/import. |
 
 ---
 
-## Mobile and Offline Design
+## Offline and Mobile Design
 
-- **Adaptive navigation:** Renders a fixed 4-tab bottom bar (`Care`, `Weight`, `Notes`, `Profile`) with safe-area padding (`env(safe-area-inset-bottom)`) and bottom-sheet modals on phones and portrait tablets (`<= 900px`), switching to a scrollable side rail on landscape tablets and desktops.
-- **Zero-account storage:** Data persists directly on the device with strict schema validation ([`validateAndParseBackup`](src/lib/careLogic.ts)) when importing JSON backups.
-- **Offline service worker:** `public/sw.js` caches the app shell for offline access, and `vite.config.ts` uses relative asset paths (`base: './'`) for static GitHub Pages deployment.
+- **Native mobile layout:** Grouped white inset lists, native system typography, frosted top pet switcher, fixed 4-tab bottom bar (`Care`, `Weight`, `Notes`, `Profile`), and bottom-sheet forms with safe-area padding (`env(safe-area-inset-bottom)`).
+- **Local storage & portable backups:** Data persists directly on the device with schema validation ([`validateAndParseBackup`](src/lib/careLogic.ts)) on JSON import.
+- **Offline service worker:** `public/sw.js` caches the app shell for offline use, and `vite.config.ts` uses relative paths (`base: './'`) for static hosting.
 
 ---
 
@@ -64,8 +64,6 @@ npm test            # Vitest suite for date math, recurring schedules, weight st
 npm run lint        # oxlint static checks
 npm run build       # Production static bundle in dist/
 ```
-
-GitHub Pages deployment is configured in [.github/workflows/pages.yml](.github/workflows/pages.yml).
 
 ---
 
@@ -91,12 +89,12 @@ pawlog/
 │   │   ├── ProfileView.tsx
 │   │   └── WeightView.tsx
 │   ├── lib/
-│   │   ├── careLogic.ts       # Scheduling, urgency badges, weight stats, vet summary, backup validation
+│   │   ├── careLogic.ts       # Scheduling, urgency status, weight stats, vet summary, backup validation
 │   │   ├── storage.ts         # Local persistence, relative-date starter pets, avatar compression
 │   │   └── types.ts
 │   ├── styles/
-│   │   ├── tokens.css         # Light & dark botanical color variables
-│   │   └── app.css            # Mobile-first Vanilla CSS + print stylesheet
+│   │   ├── tokens.css         # Light & OLED dark system palette
+│   │   └── app.css            # Mobile-first native minimal Vanilla CSS + print styles
 │   ├── App.tsx
 │   └── main.tsx
 ├── tests/

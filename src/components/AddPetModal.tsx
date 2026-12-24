@@ -1,4 +1,3 @@
-import { X } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { PetProfile, PetSpecies, WeightUnit } from '../lib/types';
@@ -15,8 +14,6 @@ export function AddPetModal({ onClose, onAdd }: AddPetModalProps) {
   const [birthDate, setBirthDate] = useState('');
   const [sex, setSex] = useState('');
   const [weightUnit, setWeightUnit] = useState<WeightUnit>('kg');
-  const [vetClinic, setVetClinic] = useState('');
-  const [vetPhone, setVetPhone] = useState('');
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -31,43 +28,44 @@ export function AddPetModal({ onClose, onAdd }: AddPetModalProps) {
       weightUnit,
       microchipId: '',
       allergies: '',
-      vetClinic: vetClinic.trim(),
-      vetPhone: vetPhone.trim(),
+      vetClinic: '',
+      vetPhone: '',
     });
     onClose();
   };
 
   return (
     <div
-      className="modal-backdrop"
+      className="sheet-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="Add pet profile"
+      aria-label="Add pet"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-sheet">
-        <div className="modal-header">
-          <h2 className="modal-title">Add Pet Profile</h2>
-          <button type="button" className="icon-btn" aria-label="Close" onClick={onClose}>
-            <X size={16} />
+      <div className="sheet-panel">
+        <div className="sheet-head">
+          <button type="button" className="text-btn" onClick={onClose}>
+            Cancel
           </button>
+          <h2 className="sheet-title">Add Pet</h2>
+          <span style={{ width: 52 }} />
         </div>
 
-        <form onSubmit={handleSubmit}>
-          <div className="form-grid">
+        <form className="form-stack" onSubmit={handleSubmit}>
+          <div className="form-2col">
             <div className="field">
               <label className="field-label" htmlFor="new-pet-name">
-                Pet name
+                Name
               </label>
               <input
                 id="new-pet-name"
                 type="text"
-                className="input"
+                className="field-input"
                 required
                 autoFocus
-                placeholder="e.g. Luna"
+                placeholder="Luna"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
@@ -79,7 +77,7 @@ export function AddPetModal({ onClose, onAdd }: AddPetModalProps) {
               </label>
               <select
                 id="new-pet-species"
-                className="select"
+                className="field-select"
                 value={species}
                 onChange={(e) => setSpecies(e.target.value as PetSpecies)}
               >
@@ -90,16 +88,18 @@ export function AddPetModal({ onClose, onAdd }: AddPetModalProps) {
                 <option value="other">Other</option>
               </select>
             </div>
+          </div>
 
+          <div className="form-2col">
             <div className="field">
               <label className="field-label" htmlFor="new-pet-breed">
-                Breed (optional)
+                Breed
               </label>
               <input
                 id="new-pet-breed"
                 type="text"
-                className="input"
-                placeholder="e.g. Domestic Shorthair"
+                className="field-input"
+                placeholder="Optional"
                 value={breed}
                 onChange={(e) => setBreed(e.target.value)}
               />
@@ -107,26 +107,28 @@ export function AddPetModal({ onClose, onAdd }: AddPetModalProps) {
 
             <div className="field">
               <label className="field-label" htmlFor="new-pet-dob">
-                Date of birth (optional)
+                Birthdate
               </label>
               <input
                 id="new-pet-dob"
                 type="date"
-                className="input mono"
+                className="field-input tabular"
                 value={birthDate}
                 onChange={(e) => setBirthDate(e.target.value)}
               />
             </div>
+          </div>
 
+          <div className="form-2col">
             <div className="field">
               <label className="field-label" htmlFor="new-pet-sex">
-                Sex / Spay-Neuter
+                Sex
               </label>
               <input
                 id="new-pet-sex"
                 type="text"
-                className="input"
-                placeholder="e.g. Male · Neutered"
+                className="field-input"
+                placeholder="Optional"
                 value={sex}
                 onChange={(e) => setSex(e.target.value)}
               />
@@ -138,50 +140,19 @@ export function AddPetModal({ onClose, onAdd }: AddPetModalProps) {
               </label>
               <select
                 id="new-pet-unit"
-                className="select"
+                className="field-select"
                 value={weightUnit}
                 onChange={(e) => setWeightUnit(e.target.value as WeightUnit)}
               >
-                <option value="kg">Kilograms (kg)</option>
-                <option value="lb">Pounds (lb)</option>
+                <option value="kg">kg</option>
+                <option value="lb">lb</option>
               </select>
             </div>
-
-            <div className="field">
-              <label className="field-label" htmlFor="new-pet-vet">
-                Vet clinic (optional)
-              </label>
-              <input
-                id="new-pet-vet"
-                type="text"
-                className="input"
-                value={vetClinic}
-                onChange={(e) => setVetClinic(e.target.value)}
-              />
-            </div>
-
-            <div className="field">
-              <label className="field-label" htmlFor="new-pet-phone">
-                Vet phone (optional)
-              </label>
-              <input
-                id="new-pet-phone"
-                type="tel"
-                className="input mono"
-                value={vetPhone}
-                onChange={(e) => setVetPhone(e.target.value)}
-              />
-            </div>
           </div>
 
-          <div className="action-row" style={{ marginTop: 16, justifyContent: 'flex-end' }}>
-            <button type="button" className="btn btn-ghost" onClick={onClose}>
-              Cancel
-            </button>
-            <button type="submit" className="btn btn-primary">
-              Add pet
-            </button>
-          </div>
+          <button type="submit" className="primary-btn" style={{ marginTop: 4 }}>
+            Add Pet
+          </button>
         </form>
       </div>
     </div>
