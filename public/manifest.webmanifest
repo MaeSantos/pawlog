@@ -1,0 +1,18 @@
+{
+  "name": "Pawlog — Offline Pet Health & Care Log",
+  "short_name": "Pawlog",
+  "description": "Track pet vaccines, flea and deworming schedules, weight history, and vet notes offline on your device.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F6F7F4",
+  "theme_color": "#2D6A4F",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
